@@ -45,14 +45,14 @@
   <h1>ESP32 controller &rarr; HC-06 receiver</h1>
   <p class="sub">Circuit diagram. The two halves are not wired together: they talk over Bluetooth.</p>
 
-  <svg viewBox="0 0 1000 1020" role="img" aria-labelledby="t d">
+  <svg viewBox="0 0 1000 1090" role="img" aria-labelledby="t d">
     <title id="t">Circuit diagram of the ESP32 controller and the HC-06 receiver</title>
     <desc id="d">An ESP32 with four push buttons wired between GPIO pins 13, 14, 27 and 26 and ground,
       linked wirelessly over Bluetooth to an HC-06 module wired to an Arduino Mega: 5 volts, ground,
       HC-06 TXD to pin 19, and pin 18 to HC-06 RXD through a 1 kilohm and 2 kilohm voltage divider.</desc>
 
     <!-- ============ Panel 1: controller ============ -->
-    <text class="title" x="20" y="24">1 · Controller (ESP32 + buttons)</text>
+    <text class="title" x="20" y="24">1 · Controller (ESP32 + joystick + buttons)</text>
 
     <!-- phone + Wi-Fi link -->
     <rect class="box" x="700" y="100" width="240" height="110" rx="10"/>
@@ -63,84 +63,93 @@
     <text x="490" y="44" text-anchor="middle" style="fill: var(--wifi)">Wi-Fi (optional: web page buttons)</text>
 
     <!-- ESP32 -->
-    <rect class="box" x="60" y="80" width="190" height="460" rx="10"/>
+    <rect class="box" x="60" y="80" width="190" height="530" rx="10"/>
     <text class="title" x="155" y="106" text-anchor="middle">ESP32</text>
-    <text class="muted" x="72" y="124">not S2/S3/C3</text>
+    <text class="muted" x="72" y="124">not S2/S3/C3 · D = GPIO</text>
 
-    <g text-anchor="end">
-      <text x="240" y="135" style="font-size:13px">GPIO 13</text>
-      <text x="240" y="185" style="font-size:13px">GPIO 14</text>
-      <text x="240" y="235" style="font-size:13px">GPIO 27</text>
-      <text x="240" y="285" style="font-size:13px">GPIO 26</text>
-      <text x="240" y="345" style="font-size:13px">GND</text>
+    <g text-anchor="end" style="font-size:13px">
+      <text x="240" y="135">D13</text>
+      <text x="240" y="181">D14</text>
+      <text x="240" y="227">D27</text>
+      <text x="240" y="273">D26</text>
+      <text x="240" y="319">D25</text>
+      <text x="240" y="365">D33</text>
+      <text x="240" y="415">GND</text>
     </g>
-
-    <!-- GPIO wires + buttons (four identical rows) -->
+    <!-- six buttons: pin -> switch -> GND rail -->
     <g class="w" stroke="var(--io)">
       <path d="M250 130 H340"/><path d="M430 130 H500"/>
-      <path d="M250 180 H340"/><path d="M430 180 H500"/>
-      <path d="M250 230 H340"/><path d="M430 230 H500"/>
-      <path d="M250 280 H340"/><path d="M430 280 H500"/>
+      <path d="M250 176 H340"/><path d="M430 176 H500"/>
+      <path d="M250 222 H340"/><path d="M430 222 H500"/>
+      <path d="M250 268 H340"/><path d="M430 268 H500"/>
+      <path d="M250 314 H340"/><path d="M430 314 H500"/>
+      <path d="M250 360 H340"/><path d="M430 360 H500"/>
     </g>
     <g class="part">
       <circle cx="340" cy="130" r="4"/><circle cx="430" cy="130" r="4"/>
-      <circle cx="340" cy="180" r="4"/><circle cx="430" cy="180" r="4"/>
-      <circle cx="340" cy="230" r="4"/><circle cx="430" cy="230" r="4"/>
-      <circle cx="340" cy="280" r="4"/><circle cx="430" cy="280" r="4"/>
+      <circle cx="340" cy="176" r="4"/><circle cx="430" cy="176" r="4"/>
+      <circle cx="340" cy="222" r="4"/><circle cx="430" cy="222" r="4"/>
+      <circle cx="340" cy="268" r="4"/><circle cx="430" cy="268" r="4"/>
+      <circle cx="340" cy="314" r="4"/><circle cx="430" cy="314" r="4"/>
+      <circle cx="340" cy="360" r="4"/><circle cx="430" cy="360" r="4"/>
     </g>
     <g stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round">
       <path d="M340 130 L424 112"/>
-      <path d="M340 180 L424 162"/>
-      <path d="M340 230 L424 212"/>
-      <path d="M340 280 L424 262"/>
+      <path d="M340 176 L424 158"/>
+      <path d="M340 222 L424 204"/>
+      <path d="M340 268 L424 250"/>
+      <path d="M340 314 L424 296"/>
+      <path d="M340 360 L424 342"/>
     </g>
     <g class="muted" text-anchor="middle">
-      <text x="385" y="104">F · forward</text>
-      <text x="385" y="154">B · back</text>
-      <text x="385" y="204">L · left</text>
-      <text x="385" y="254">R · right</text>
+      <text x="385" y="104">UP</text>
+      <text x="385" y="150">DOWN</text>
+      <text x="385" y="196">LEFT</text>
+      <text x="385" y="242">RIGHT</text>
+      <text x="385" y="288">K</text>
+      <text x="385" y="334">L</text>
     </g>
-
-    <!-- common ground rail -->
     <g class="w" stroke="var(--fg)">
-      <path d="M500 130 V340"/>
-      <path d="M250 340 H500"/>
+      <path d="M500 130 V410"/>
+      <path d="M250 410 H500"/>
     </g>
     <g class="dot" fill="var(--fg)">
-      <circle cx="500" cy="180" r="4.5"/><circle cx="500" cy="230" r="4.5"/>
-      <circle cx="500" cy="280" r="4.5"/>
+      <circle cx="500" cy="176" r="4.5"/>
+      <circle cx="500" cy="222" r="4.5"/>
+      <circle cx="500" cy="268" r="4.5"/>
+      <circle cx="500" cy="314" r="4.5"/>
+      <circle cx="500" cy="360" r="4.5"/>
     </g>
-    <text x="512" y="320" style="font-size:13px">GND rail</text>
-    <text class="muted" x="512" y="338">every button’s other leg</text>
-
+    <text x="512" y="396" style="font-size:13px">GND rail</text>
+    <text class="muted" x="512" y="414">every button’s other leg</text>
     <!-- joystick module -->
-    <g text-anchor="end">
-      <text x="240" y="405" style="font-size:13px">3V3</text>
-      <text x="240" y="435" style="font-size:13px">GPIO 34</text>
-      <text x="240" y="465" style="font-size:13px">GPIO 35</text>
-      <text x="240" y="495" style="font-size:13px">GPIO 32</text>
-      <text x="240" y="525" style="font-size:13px">GND</text>
+    <g text-anchor="end" style="font-size:13px">
+      <text x="240" y="480">3V3</text>
+      <text x="240" y="510">D34</text>
+      <text x="240" y="540">D35</text>
+      <text x="240" y="570">D32</text>
+      <text x="240" y="600">GND</text>
     </g>
-    <path class="w" stroke="var(--pwr)" d="M250 400 H340"/>
-    <path class="w" stroke="var(--io)" d="M250 430 H340"/>
-    <path class="w" stroke="var(--io)" d="M250 460 H340"/>
-    <path class="w" stroke="var(--io)" d="M250 490 H340"/>
-    <path class="w" stroke="var(--fg)" d="M250 520 H340"/>
-    <rect class="box" x="340" y="356" width="200" height="184" rx="10"/>
-    <text class="title" x="440" y="380" text-anchor="middle">Joystick module</text>
-    <g>
-      <text x="352" y="405" style="font-size:13px">+5V (feed it 3V3)</text>
-      <text x="352" y="435" style="font-size:13px">VRx</text>
-      <text x="352" y="465" style="font-size:13px">VRy</text>
-      <text x="352" y="495" style="font-size:13px">SW</text>
-      <text x="352" y="525" style="font-size:13px">GND</text>
+    <path class="w" stroke="var(--pwr)" d="M250 475 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 505 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 535 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 565 H340"/>
+    <path class="w" stroke="var(--fg)" d="M250 595 H340"/>
+    <rect class="box" x="340" y="425" width="200" height="184" rx="10"/>
+    <text class="title" x="440" y="449" text-anchor="middle">Joystick module</text>
+    <g style="font-size:13px">
+      <text x="352" y="480">+5V (feed it 3V3)</text>
+      <text x="352" y="510">VRx</text>
+      <text x="352" y="540">VRy</text>
+      <text x="352" y="570">SW</text>
+      <text x="352" y="600">GND</text>
     </g>
-    <text class="muted" x="420" y="435">left / right</text>
-    <text class="muted" x="420" y="465">forward / back</text>
-    <text class="muted" x="420" y="495">press = stop</text>
+    <text class="muted" x="420" y="510">left / right</text>
+    <text class="muted" x="420" y="540">up / down</text>
+    <text class="muted" x="420" y="570">press = K</text>
 
     <!-- ============ separator + Bluetooth link + panel 2 (shifted down) ============ -->
-    <g transform="translate(0,190)">
+    <g transform="translate(0,260)">
     <line class="sep" x1="20" y1="395" x2="980" y2="395"/>
     <path class="air" stroke="var(--bt)" d="M155 350 V480"/>
     <text x="172" y="450" style="fill: var(--bt)">Bluetooth Classic (SPP)</text>
@@ -199,11 +208,11 @@
   <h2>Connections</h2>
   <table>
     <tr><th>From</th><th>To</th><th>Notes</th></tr>
-    <tr><td>ESP32 GPIO 13 / 14 / 27 / 26</td><td>one leg of buttons F / B / L / R</td><td>sketch uses <code>INPUT_PULLUP</code>; no resistors</td></tr>
+    <tr><td>ESP32 D13 / D14 / D27 / D26 / D25 / D33</td><td>one leg of buttons UP / DOWN / LEFT / RIGHT / K / L</td><td>sketch uses <code>INPUT_PULLUP</code>; no resistors</td></tr>
     <tr><td>other leg of each button</td><td>ESP32 GND</td><td>common ground rail</td></tr>
     <tr><td>ESP32 3V3</td><td>joystick +5V pin</td><td>feed the module 3.3 V, not 5 V</td></tr>
-    <tr><td>ESP32 GPIO 34 / 35</td><td>joystick VRx / VRy</td><td>ADC1 pins (work with Wi-Fi on)</td></tr>
-    <tr><td>ESP32 GPIO 32</td><td>joystick SW</td><td><code>INPUT_PULLUP</code>; pressed = stop</td></tr>
+    <tr><td>ESP32 D34 / D35</td><td>joystick VRx / VRy</td><td>ADC1 pins (work with Wi-Fi on)</td></tr>
+    <tr><td>ESP32 D32</td><td>joystick SW</td><td><code>INPUT_PULLUP</code>; pressed = K</td></tr>
     <tr><td>ESP32 GND</td><td>joystick GND</td><td></td></tr>
     <tr><td>HC-06 VCC</td><td>Mega 5V</td><td>HC-06 modules accept 3.6–6 V</td></tr>
     <tr><td>HC-06 GND</td><td>Mega GND</td><td></td></tr>
@@ -216,8 +225,9 @@
     <li>The divider matters: the HC-06’s RXD pin is 3.3 V logic, and the Mega’s TX1 swings to 5 V. 5 V × 2 kΩ ÷ (1 kΩ + 2 kΩ) ≈ 3.3 V.</li>
     <li>The ESP32 half is powered over USB. It has no electrical connection to the receiver: the HC-06 only needs to be powered and unpaired from any phone or computer.</li>
     <li>The receiver pins match the existing student firmware (<code>Serial1</code>: HC-06 TXD to pin 19, pin 18 to HC-06 RXD through a divider).</li>
-    <li>Joystick: if left/right or forward/back feel reversed, flip <code>INVERT_X</code> / <code>INVERT_Y</code> in the sketch. Keep your hands off the stick at power-up: it calibrates its center then.</li>
-    <li>Avoid ESP32 GPIOs 34–39 for buttons: they have no internal pull-up (34 and 35 are used here for analog input only). If you move a button, change its pin in <code>esp32_controller.ino</code>.</li>
+    <li>Joystick: if left/right or up/down feel reversed, flip <code>INVERT_X</code> / <code>INVERT_Y</code> in the sketch. Keep your hands off the stick at power-up: it calibrates its center then.</li>
+    <li>The ESP32 sends the same lines as <code>controller.py</code> (<code>UP</code>, <code>UP RELEASED</code>, …), so the existing Mega sketch needs no changes. The joystick, the buttons and the web page all drive the same six buttons.</li>
+    <li>Avoid ESP32 pins D34–D39 for buttons: they have no internal pull-up (D34 and D35 are used here for analog input only). If you move a button, change its pin in <code>esp32_controller.ino</code>.</li>
     <li>Diagram only; not yet verified on hardware.</li>
   </ul>
 </main>
