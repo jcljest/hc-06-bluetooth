@@ -95,6 +95,15 @@ line it would send (`-> UP`, `-> UP RELEASED`, ...) and raw joystick readings
 the stick and press the buttons. Set `USE_BT = true` and upload again when the
 sensor is ready.
 
+## The car (Mega receiver)
+
+`mega_car/` is the Bluetooth car sketch for a Mega + HC-06 + L293D, with the same
+pins and moves as the car sketch in hc-06-bluetooth-main. The ESP32 only sends
+button names, so to change what the car does (pins, moves, which button does
+what) edit `mega_car/mega_car.ino` only. Wiring: open `mega_car/wiring.html`.
+
+    .venv/bin/pio run -d esp32_controller/mega_car -t upload
+
 ## Test with LEDs (Mega receiver)
 
 `mega_led_test/` is a small, self-contained Mega sketch for checking that the

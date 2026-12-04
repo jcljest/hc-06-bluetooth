@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth car: Arduino Mega to L293D wiring</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a202c; --muted: #5a6577; --box: #f1f5f9; --line: #cbd5e1;
+    --pwr: #c53030; --bat: #c05621; --io: #2b6cb0; --mot: #2f855a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151c; --fg: #e5e9f0; --muted: #98a2b3; --box: #1b222d; --line: #3a4455;
+      --pwr: #fc8181; --bat: #f6ad55; --io: #63b3ed; --mot: #68d391;
+    }
+  }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font-family: inherit; font-size: 14px; }
+  svg .muted { fill: var(--muted); font-size: 12px; }
+  svg .title { font-size: 15px; font-weight: 700; }
+  svg .pin { font-size: 13px; }
+  svg .box { fill: var(--box); stroke: var(--fg); stroke-width: 1.5; }
+  svg .part { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  svg .w { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  svg .gnd { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; }
+  svg .tag { fill: var(--bg); stroke-width: 1.5; }
+  svg .io { stroke: var(--io); } svg .pwr { stroke: var(--pwr); }
+  svg .bat { stroke: var(--bat); } svg .mot { stroke: var(--mot); }
+  svg .red { stroke: #e53e3e; } svg .blk { stroke: #111111; }
+  svg .halo { fill: none; stroke: var(--line); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  svg .tred { fill: #e53e3e; font-size: 12px; font-weight: 700; }
+  svg .tblk { fill: var(--fg); font-size: 12px; font-weight: 700; }
+  svg .tpwr { fill: var(--pwr); font-weight: 700; font-size: 13px; }
+  svg .tbat { fill: var(--bat); font-weight: 700; font-size: 13px; }
+  h2 { font-size: 1.05rem; margin: 24px 0 6px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { background: var(--box); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  table { border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; font-size: 0.95rem; }
+  th { background: var(--box); }
+  .key span { display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin: 0 6px 0 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bluetooth car: Arduino Mega &rarr; L293D &rarr; motors</h1>
+  <p class="sub">For <code>mega_car.ino</code> (same pins as the car sketch in hc-06-bluetooth-main).
+  The L293D is drawn from the top, notch up: pin 1 is top left, pin 16 top right.</p>
+  <p class="sub">The other half, the ESP32 controller (joystick, buttons) and the HC-06 on the Mega: <a href="../circuit.html">circuit.html</a>.</p>
+
+  <svg viewBox="0 0 1000 590" role="img" aria-label="Wiring schematic: Arduino Mega pins 8, 9, 10, 11 to L293D inputs, L293D outputs to two motors, power and ground">
+    <!-- ===== Arduino Mega ===== -->
+    <rect class="box" x="40" y="60" width="190" height="500" rx="10"/>
+    <text class="title" x="56" y="86">Arduino Mega 2560</text>
+    <text class="pin" x="220" y="105" text-anchor="end">pin 11</text>
+    <text class="pin" x="220" y="215" text-anchor="end">pin 8</text>
+    <text class="pin" x="220" y="295" text-anchor="end">5V</text>
+    <text class="pin" x="220" y="335" text-anchor="end">GND</text>
+    <text class="pin" x="220" y="415" text-anchor="end">pin 9</text>
+    <text class="pin" x="220" y="525" text-anchor="end">pin 10</text>
+    <text class="muted" x="56" y="150">HC-06 on pins 18 / 19:</text>
+    <text class="muted" x="56" y="166">see ../circuit.html</text>
+    <text class="muted" x="56" y="460">Powered by USB or</text>
+    <text class="muted" x="56" y="476">its barrel jack</text>
+
+    <!-- Mega 5V and GND -->
+    <path class="w pwr" d="M230 290 H252"/>
+    <rect class="tag pwr" x="252" y="280" width="34" height="20" rx="4"/>
+    <text class="tpwr" x="269" y="295" text-anchor="middle">5V</text>
+    <path class="gnd" d="M230 330 H250 V340 M242 340 H258 M245 345 H255 M248 350 H252"/>
+
+    <!-- ===== L293D ===== -->
+    <rect class="part" x="400" y="140" width="200" height="340" rx="6"/>
+    <path class="part" d="M485 140 A15 15 0 0 0 515 140"/>
+    <text class="title" x="500" y="300" text-anchor="middle">L293D</text>
+    <text class="muted" x="500" y="318" text-anchor="middle">motor driver</text>
+    <!-- left pins 1..8 -->
+    <g class="pin">
+      <text x="410" y="175">1 EN1</text>
+      <text x="410" y="215">2 IN1</text>
+      <text x="410" y="255">3 OUT1</text>
+      <text x="410" y="295">4 GND</text>
+      <text x="410" y="335">5 GND</text>
+      <text x="410" y="375">6 OUT2</text>
+      <text x="410" y="415">7 IN2</text>
+      <text x="410" y="455">8 VCC2</text>
+    </g>
+    <!-- right pins 16..9 -->
+    <g class="pin" text-anchor="end">
+      <text x="590" y="175">VCC1 16</text>
+      <text x="590" y="215">IN4 15</text>
+      <text x="590" y="255">OUT4 14</text>
+      <text x="590" y="295">GND 13</text>
+      <text x="590" y="335">GND 12</text>
+      <text x="590" y="375">OUT3 11</text>
+      <text x="590" y="415">IN3 10</text>
+      <text x="590" y="455">EN2 9</text>
+    </g>
+
+    <!-- left side connections -->
+    <path class="w pwr" d="M400 170 H382"/>
+    <rect class="tag pwr" x="348" y="160" width="34" height="20" rx="4"/>
+    <text class="tpwr" x="365" y="175" text-anchor="middle">5V</text>
+
+    <path class="w io" d="M230 210 H400"/>
+    <text class="muted" x="300" y="203">to IN1</text>
+
+    <path class="halo" d="M400 250 H330 V282"/><path class="w blk" d="M400 250 H330 V282"/>
+    <text class="tblk" x="350" y="244">black</text>
+    <path class="gnd" d="M400 290 H378 V298 M370 298 H386 M373 303 H383 M376 308 H380"/>
+    <path class="gnd" d="M400 330 H378 V338 M370 338 H386 M373 343 H383 M376 348 H380"/>
+    <path class="w red" d="M400 370 H330 V338"/>
+    <text class="tred" x="350" y="388">red</text>
+    <circle class="part" cx="330" cy="310" r="28"/>
+    <text class="title" x="330" y="315" text-anchor="middle">M</text>
+    <text class="muted" x="272" y="270" text-anchor="middle">left</text>
+    <text class="muted" x="272" y="286" text-anchor="middle">motor</text>
+
+    <path class="w io" d="M230 410 H400"/>
+    <text class="muted" x="300" y="403">to IN2</text>
+
+    <path class="w bat" d="M400 450 H382"/>
+    <rect class="tag bat" x="314" y="440" width="68" height="20" rx="4"/>
+    <text class="tbat" x="348" y="455" text-anchor="middle">VBAT +</text>
+
+    <!-- right side connections -->
+    <path class="w pwr" d="M600 170 H620"/>
+    <rect class="tag pwr" x="620" y="160" width="34" height="20" rx="4"/>
+    <text class="tpwr" x="637" y="175" text-anchor="middle">5V</text>
+
+    <path class="w io" d="M230 100 H740 V210 H600"/>
+    <text class="muted" x="480" y="93" text-anchor="middle">pin 11 to IN4</text>
+
+    <path class="w red" d="M600 250 H670 V282"/>
+    <text class="tred" x="622" y="244">red</text>
+    <path class="gnd" d="M600 290 H622 V298 M614 298 H630 M617 303 H627 M620 308 H624"/>
+    <path class="gnd" d="M600 330 H622 V338 M614 338 H630 M617 343 H627 M620 348 H624"/>
+    <path class="halo" d="M600 370 H670 V338"/><path class="w blk" d="M600 370 H670 V338"/>
+    <text class="tblk" x="622" y="388">black</text>
+    <circle class="part" cx="670" cy="310" r="28"/>
+    <text class="title" x="670" y="315" text-anchor="middle">M</text>
+    <text class="muted" x="716" y="300" text-anchor="start">right</text>
+    <text class="muted" x="716" y="316" text-anchor="start">motor</text>
+
+    <path class="w io" d="M600 410 H740 V520 H230"/>
+    <text class="muted" x="480" y="540" text-anchor="middle">pin 10 to IN3</text>
+
+    <path class="w pwr" d="M600 450 H620"/>
+    <rect class="tag pwr" x="620" y="440" width="34" height="20" rx="4"/>
+    <text class="tpwr" x="637" y="455" text-anchor="middle">5V</text>
+
+    <!-- ===== motor battery ===== -->
+    <text class="title" x="860" y="200" text-anchor="middle">Motor battery</text>
+    <text class="muted" x="860" y="216" text-anchor="middle">6-9 V (e.g. 4-6 AA)</text>
+    <rect class="tag bat" x="826" y="232" width="68" height="20" rx="4"/>
+    <text class="tbat" x="860" y="247" text-anchor="middle">VBAT +</text>
+    <path class="w bat" d="M860 252 V296"/>
+    <path class="gnd" d="M838 296 H882 M848 304 H872 M838 312 H882 M848 320 H872"/>
+    <text class="muted" x="892" y="300">+</text>
+    <text class="muted" x="892" y="326">&minus;</text>
+    <path class="gnd" d="M860 320 V360 M850 360 H870 M853 365 H867 M856 370 H864"/>
+  </svg>
+
+  <p class="key"><span style="background:var(--io)"></span>signal (Mega &rarr; L293D)
+     <span style="background:#e53e3e"></span>motor red
+     <span style="background:#111111;outline:1px solid var(--line)"></span>motor black
+     <span style="background:var(--pwr)"></span>5V (Mega)
+     <span style="background:var(--bat)"></span>motor battery +</p>
+  <ul>
+    <li>Every <strong>5V</strong> tag is the Mega's 5V pin. Every <strong>VBAT +</strong> tag is the motor battery's plus.</li>
+    <li>Every ground symbol is the <strong>same ground</strong>: Mega GND, L293D pins 4, 5, 12, 13 and the battery's minus must all be connected. Without the shared ground the motors won't respond.</li>
+  </ul>
+
+  <h2>Connections</h2>
+  <table>
+    <tr><th>L293D pin</th><th>Name</th><th>Connect to</th></tr>
+    <tr><td>1</td><td>EN1 (enable left)</td><td>Mega 5V</td></tr>
+    <tr><td>2</td><td>IN1</td><td>Mega pin 8 (<code>LEFT_1</code>)</td></tr>
+    <tr><td>3</td><td>OUT1</td><td>left motor <strong>black</strong></td></tr>
+    <tr><td>4, 5</td><td>GND</td><td>ground</td></tr>
+    <tr><td>6</td><td>OUT2</td><td>left motor <strong style="color:#e53e3e">red</strong></td></tr>
+    <tr><td>7</td><td>IN2</td><td>Mega pin 9 (<code>LEFT_2</code>)</td></tr>
+    <tr><td>8</td><td>VCC2 (motor power)</td><td>motor battery +</td></tr>
+    <tr><td>9</td><td>EN2 (enable right)</td><td>Mega 5V</td></tr>
+    <tr><td>10</td><td>IN3</td><td>Mega pin 10 (<code>RIGHT_1</code>)</td></tr>
+    <tr><td>11</td><td>OUT3</td><td>right motor <strong>black</strong></td></tr>
+    <tr><td>12, 13</td><td>GND</td><td>ground</td></tr>
+    <tr><td>14</td><td>OUT4</td><td>right motor <strong style="color:#e53e3e">red</strong></td></tr>
+    <tr><td>15</td><td>IN4</td><td>Mega pin 11 (<code>RIGHT_2</code>)</td></tr>
+    <tr><td>16</td><td>VCC1 (logic power)</td><td>Mega 5V</td></tr>
+  </table>
+
+  <h2>What the sketch sets for each move</h2>
+  <table>
+    <tr><th>Button</th><th>Move</th><th>pin 8</th><th>pin 9</th><th>pin 10</th><th>pin 11</th></tr>
+    <tr><td><code>UP</code></td><td>forward</td><td>LOW</td><td>HIGH</td><td>LOW</td><td>HIGH</td></tr>
+    <tr><td><code>DOWN</code></td><td>backward</td><td>HIGH</td><td>LOW</td><td>HIGH</td><td>LOW</td></tr>
+    <tr><td><code>LEFT</code></td><td>turn (left fwd, right back)</td><td>LOW</td><td>HIGH</td><td>HIGH</td><td>LOW</td></tr>
+    <tr><td><code>RIGHT</code></td><td>turn (left back, right fwd)</td><td>HIGH</td><td>LOW</td><td>LOW</td><td>HIGH</td></tr>
+    <tr><td>K, L, any release</td><td>stop</td><td>LOW</td><td>LOW</td><td>LOW</td><td>LOW</td></tr>
+  </table>
+
+  <h2>Checks</h2>
+  <ul>
+    <li><strong>Don't power the motors from the Mega's 5V.</strong> VCC2 (pin 8) goes to the battery; motors starting up can pull the voltage down and reset the Mega or the HC-06, which drops the Bluetooth link.</li>
+    <li>The L293D loses about 1.5-2 V, so a 6 V motor needs roughly a 7.5-9 V battery to run at full speed.</li>
+    <li><strong>Forward drives a motor backward?</strong> Swap that motor's red and black wires on the L293D (OUT1/OUT2 or OUT3/OUT4). Red is on OUT2 and OUT4 because the sketch drives those HIGH for forward. <strong>LEFT turns the car right?</strong> Swap the whole left and right motors, or swap <code>turnLeft</code>/<code>turnRight</code> in <code>mega_car.ino</code>.</li>
+    <li>The four GND pins in the middle also cool the chip; connect them all.</li>
+  </ul>
+</main>
+</body>
+</html>
