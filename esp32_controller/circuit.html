@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 controller and HC-06 receiver: circuit diagram</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a202c; --muted: #5a6577; --box: #f1f5f9; --line: #cbd5e1;
+    --pwr: #c53030; --tx: #2f855a; --rx: #c05621; --io: #2b6cb0; --bt: #6b46c1; --wifi: #0987a0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151c; --fg: #e5e9f0; --muted: #98a2b3; --box: #1b222d; --line: #3a4455;
+      --pwr: #fc8181; --tx: #68d391; --rx: #f6ad55; --io: #63b3ed; --bt: #b794f4; --wifi: #4fd1c5;
+    }
+  }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font-family: inherit; font-size: 14px; }
+  svg .muted { fill: var(--muted); font-size: 12px; }
+  svg .title { font-size: 15px; font-weight: 700; }
+  svg .box { fill: var(--box); stroke: var(--fg); stroke-width: 1.5; }
+  svg .part { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  svg .w { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  svg .dot { stroke: none; }
+  svg .gnd { stroke: var(--fg); }
+  svg .air { fill: none; stroke-width: 2.5; stroke-dasharray: 8 6; stroke-linecap: round; }
+  svg .sep { stroke: var(--line); stroke-width: 1; }
+  h2 { font-size: 1.05rem; margin: 24px 0 6px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { background: var(--box); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  table { border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; font-size: 0.95rem; }
+  th { background: var(--box); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ESP32 controller &rarr; HC-06 receiver</h1>
+  <p class="sub">Circuit diagram. The two halves are not wired together: they talk over Bluetooth.</p>
+
+  <svg viewBox="0 0 1000 1020" role="img" aria-labelledby="t d">
+    <title id="t">Circuit diagram of the ESP32 controller and the HC-06 receiver</title>
+    <desc id="d">An ESP32 with four push buttons wired between GPIO pins 13, 14, 27 and 26 and ground,
+      linked wirelessly over Bluetooth to an HC-06 module wired to an Arduino Mega: 5 volts, ground,
+      HC-06 TXD to pin 19, and pin 18 to HC-06 RXD through a 1 kilohm and 2 kilohm voltage divider.</desc>
+
+    <!-- ============ Panel 1: controller ============ -->
+    <text class="title" x="20" y="24">1 · Controller (ESP32 + buttons)</text>
+
+    <!-- phone + Wi-Fi link -->
+    <rect class="box" x="700" y="100" width="240" height="110" rx="10"/>
+    <text class="title" x="820" y="132" text-anchor="middle">iPhone (Safari)</text>
+    <text x="820" y="156" text-anchor="middle">joins Wi-Fi “RobotCtrl”</text>
+    <text x="820" y="178" text-anchor="middle">opens 192.168.4.1</text>
+    <path class="air" stroke="var(--wifi)" d="M820 100 V52 H155 V80"/>
+    <text x="490" y="44" text-anchor="middle" style="fill: var(--wifi)">Wi-Fi (optional: web page buttons)</text>
+
+    <!-- ESP32 -->
+    <rect class="box" x="60" y="80" width="190" height="460" rx="10"/>
+    <text class="title" x="155" y="106" text-anchor="middle">ESP32</text>
+    <text class="muted" x="72" y="124">not S2/S3/C3</text>
+
+    <g text-anchor="end">
+      <text x="240" y="135" style="font-size:13px">GPIO 13</text>
+      <text x="240" y="185" style="font-size:13px">GPIO 14</text>
+      <text x="240" y="235" style="font-size:13px">GPIO 27</text>
+      <text x="240" y="285" style="font-size:13px">GPIO 26</text>
+      <text x="240" y="345" style="font-size:13px">GND</text>
+    </g>
+
+    <!-- GPIO wires + buttons (four identical rows) -->
+    <g class="w" stroke="var(--io)">
+      <path d="M250 130 H340"/><path d="M430 130 H500"/>
+      <path d="M250 180 H340"/><path d="M430 180 H500"/>
+      <path d="M250 230 H340"/><path d="M430 230 H500"/>
+      <path d="M250 280 H340"/><path d="M430 280 H500"/>
+    </g>
+    <g class="part">
+      <circle cx="340" cy="130" r="4"/><circle cx="430" cy="130" r="4"/>
+      <circle cx="340" cy="180" r="4"/><circle cx="430" cy="180" r="4"/>
+      <circle cx="340" cy="230" r="4"/><circle cx="430" cy="230" r="4"/>
+      <circle cx="340" cy="280" r="4"/><circle cx="430" cy="280" r="4"/>
+    </g>
+    <g stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round">
+      <path d="M340 130 L424 112"/>
+      <path d="M340 180 L424 162"/>
+      <path d="M340 230 L424 212"/>
+      <path d="M340 280 L424 262"/>
+    </g>
+    <g class="muted" text-anchor="middle">
+      <text x="385" y="104">F · forward</text>
+      <text x="385" y="154">B · back</text>
+      <text x="385" y="204">L · left</text>
+      <text x="385" y="254">R · right</text>
+    </g>
+
+    <!-- common ground rail -->
+    <g class="w" stroke="var(--fg)">
+      <path d="M500 130 V340"/>
+      <path d="M250 340 H500"/>
+    </g>
+    <g class="dot" fill="var(--fg)">
+      <circle cx="500" cy="180" r="4.5"/><circle cx="500" cy="230" r="4.5"/>
+      <circle cx="500" cy="280" r="4.5"/>
+    </g>
+    <text x="512" y="320" style="font-size:13px">GND rail</text>
+    <text class="muted" x="512" y="338">every button’s other leg</text>
+
+    <!-- joystick module -->
+    <g text-anchor="end">
+      <text x="240" y="405" style="font-size:13px">3V3</text>
+      <text x="240" y="435" style="font-size:13px">GPIO 34</text>
+      <text x="240" y="465" style="font-size:13px">GPIO 35</text>
+      <text x="240" y="495" style="font-size:13px">GPIO 32</text>
+      <text x="240" y="525" style="font-size:13px">GND</text>
+    </g>
+    <path class="w" stroke="var(--pwr)" d="M250 400 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 430 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 460 H340"/>
+    <path class="w" stroke="var(--io)" d="M250 490 H340"/>
+    <path class="w" stroke="var(--fg)" d="M250 520 H340"/>
+    <rect class="box" x="340" y="356" width="200" height="184" rx="10"/>
+    <text class="title" x="440" y="380" text-anchor="middle">Joystick module</text>
+    <g>
+      <text x="352" y="405" style="font-size:13px">+5V (feed it 3V3)</text>
+      <text x="352" y="435" style="font-size:13px">VRx</text>
+      <text x="352" y="465" style="font-size:13px">VRy</text>
+      <text x="352" y="495" style="font-size:13px">SW</text>
+      <text x="352" y="525" style="font-size:13px">GND</text>
+    </g>
+    <text class="muted" x="420" y="435">left / right</text>
+    <text class="muted" x="420" y="465">forward / back</text>
+    <text class="muted" x="420" y="495">press = stop</text>
+
+    <!-- ============ separator + Bluetooth link + panel 2 (shifted down) ============ -->
+    <g transform="translate(0,190)">
+    <line class="sep" x1="20" y1="395" x2="980" y2="395"/>
+    <path class="air" stroke="var(--bt)" d="M155 350 V480"/>
+    <text x="172" y="450" style="fill: var(--bt)">Bluetooth Classic (SPP)</text>
+    <text class="muted" x="172" y="468">ESP32 = master, HC-06 = slave</text>
+
+    <!-- ============ Panel 2: receiver ============ -->
+    <text class="title" x="20" y="418">2 · Receiver</text>
+
+    <!-- HC-06 -->
+    <rect class="box" x="60" y="480" width="190" height="230" rx="10"/>
+    <text class="title" x="155" y="506" text-anchor="middle">HC-06</text>
+    <g text-anchor="end">
+      <text x="240" y="535" style="font-size:13px">VCC</text>
+      <text x="240" y="585" style="font-size:13px">GND</text>
+      <text x="240" y="635" style="font-size:13px">TXD</text>
+      <text x="240" y="695" style="font-size:13px">RXD</text>
+    </g>
+
+    <!-- Arduino Mega -->
+    <rect class="box" x="640" y="480" width="230" height="270" rx="10"/>
+    <text class="title" x="755" y="506" text-anchor="middle">Arduino Mega 2560</text>
+    <g>
+      <text x="652" y="535" style="font-size:13px">5V</text>
+      <text x="652" y="585" style="font-size:13px">GND</text>
+      <text x="652" y="635" style="font-size:13px">19 (RX1)</text>
+      <text x="652" y="695" style="font-size:13px">18 (TX1)</text>
+    </g>
+
+    <!-- power, ground, TXD (direct) -->
+    <path class="w" stroke="var(--pwr)" d="M250 530 H640"/>
+    <text x="445" y="522" text-anchor="middle" style="fill: var(--pwr)">5 V</text>
+    <path class="w" stroke="var(--fg)" d="M250 580 H640"/>
+    <text x="445" y="572" text-anchor="middle">GND</text>
+    <path class="w" stroke="var(--tx)" d="M250 630 H640"/>
+    <text x="445" y="622" text-anchor="middle" style="fill: var(--tx)">HC-06 TXD → pin 19 (direct)</text>
+
+    <!-- RXD through divider: pin 18 -> R1 -> node -> HC-06 RXD; node -> R2 -> GND -->
+    <g class="w" stroke="var(--rx)">
+      <path d="M640 690 H580"/>
+      <path d="M480 690 H250"/>
+      <path d="M380 690 V720"/>
+      <path d="M380 780 V800"/>
+    </g>
+    <rect class="part" x="480" y="680" width="100" height="20" rx="3"/>
+    <text x="530" y="674" text-anchor="middle">R1 1 kΩ</text>
+    <rect class="part" x="370" y="720" width="20" height="60" rx="3"/>
+    <text x="400" y="755">R2 2 kΩ</text>
+    <circle class="dot" cx="380" cy="690" r="4.5" fill="var(--rx)"/>
+    <text x="390" y="682" style="fill: var(--rx); font-size:13px">≈ 3.3 V</text>
+    <g class="gnd" stroke-width="2.5" stroke-linecap="round">
+      <path d="M362 800 H398"/><path d="M369 807 H391"/><path d="M376 814 H384"/>
+    </g>
+    </g>
+  </svg>
+
+  <h2>Connections</h2>
+  <table>
+    <tr><th>From</th><th>To</th><th>Notes</th></tr>
+    <tr><td>ESP32 GPIO 13 / 14 / 27 / 26</td><td>one leg of buttons F / B / L / R</td><td>sketch uses <code>INPUT_PULLUP</code>; no resistors</td></tr>
+    <tr><td>other leg of each button</td><td>ESP32 GND</td><td>common ground rail</td></tr>
+    <tr><td>ESP32 3V3</td><td>joystick +5V pin</td><td>feed the module 3.3 V, not 5 V</td></tr>
+    <tr><td>ESP32 GPIO 34 / 35</td><td>joystick VRx / VRy</td><td>ADC1 pins (work with Wi-Fi on)</td></tr>
+    <tr><td>ESP32 GPIO 32</td><td>joystick SW</td><td><code>INPUT_PULLUP</code>; pressed = stop</td></tr>
+    <tr><td>ESP32 GND</td><td>joystick GND</td><td></td></tr>
+    <tr><td>HC-06 VCC</td><td>Mega 5V</td><td>HC-06 modules accept 3.6–6 V</td></tr>
+    <tr><td>HC-06 GND</td><td>Mega GND</td><td></td></tr>
+    <tr><td>HC-06 TXD</td><td>Mega pin 19 (RX1)</td><td>3.3 V output reads as HIGH on the Mega: direct is fine</td></tr>
+    <tr><td>Mega pin 18 (TX1)</td><td>R1 1 kΩ &rarr; node &rarr; HC-06 RXD</td><td>node also goes through R2 2 kΩ to GND</td></tr>
+  </table>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>The divider matters: the HC-06’s RXD pin is 3.3 V logic, and the Mega’s TX1 swings to 5 V. 5 V × 2 kΩ ÷ (1 kΩ + 2 kΩ) ≈ 3.3 V.</li>
+    <li>The ESP32 half is powered over USB. It has no electrical connection to the receiver: the HC-06 only needs to be powered and unpaired from any phone or computer.</li>
+    <li>The receiver pins match the existing student firmware (<code>Serial1</code>: HC-06 TXD to pin 19, pin 18 to HC-06 RXD through a divider).</li>
+    <li>Joystick: if left/right or forward/back feel reversed, flip <code>INVERT_X</code> / <code>INVERT_Y</code> in the sketch. Keep your hands off the stick at power-up: it calibrates its center then.</li>
+    <li>Avoid ESP32 GPIOs 34–39 for buttons: they have no internal pull-up (34 and 35 are used here for analog input only). If you move a button, change its pin in <code>esp32_controller.ino</code>.</li>
+    <li>Diagram only; not yet verified on hardware.</li>
+  </ul>
+</main>
+</body>
+</html>
