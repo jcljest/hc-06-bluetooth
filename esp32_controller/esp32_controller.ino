@@ -209,6 +209,12 @@ void loop() {
 
   bool linkUp = !USE_BT || SerialBT.connected(0);
 
+  static bool wasUp = false;                    // say when the link comes up or drops
+  if (USE_BT && linkUp != wasUp) {
+    Serial.println(linkUp ? "Connected to the sensor." : "Link lost.");
+    wasUp = linkUp;
+  }
+
   // Reconnect to the sensor every 5 s if the link is down (connect() blocks briefly).
   static unsigned long lastTry = 0;
   if (!linkUp && millis() - lastTry > 5000) {
