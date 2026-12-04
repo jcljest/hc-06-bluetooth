@@ -14,6 +14,10 @@ const char* AP_SSID     = "RobotCtrl";
 const char* AP_PASS     = "robot1234";   // must be 8+ characters
 const char* TARGET_NAME = "HC-06";       // or the name set by teacher/hc-06/name_sensor.py
 
+// false = bench test with no HC-06: commands and raw joystick values only print
+// to the serial monitor, and the ESP32 never tries to connect. Set true to use the HC-06.
+const bool USE_BT = false;
+
 BluetoothSerial SerialBT;
 WebServer server(80);
 
@@ -64,7 +68,7 @@ const char PAGE[] PROGMEM = R"HTML(
 )HTML";
 
 void sendCmd(char c) {
-  if (SerialBT.connected(0)) SerialBT.write(c);
+  if (USE_BT && SerialBT.connected(0)) SerialBT.write(c);
   Serial.println(c);
 }
 
@@ -105,7 +109,7 @@ void setup() {
   joyCenterY = readAvg(JOY_Y);
   Serial.printf("Joystick center: X=%d Y=%d\n", joyCenterX, joyCenterY);
 
-  SerialBT.begin("ESP32-controller", true);   // true = Bluetooth master
+  if (USE_BT) SerialBT.begin("ESP32-controller", true);   // true = Bluetooth master
   WiFi.softAP(AP_SSID, AP_PASS);
   Serial.print("Web page at http://");
   Serial.println(WiFi.softAPIP());            // 192.168.4.1
@@ -120,10 +124,17 @@ void loop() {
 
   // Reconnect to the HC-06 every 5 s if the link is down (connect() blocks briefly).
   static unsigned long lastTry = 0;
-  if (!SerialBT.connected(0) && millis() - lastTry > 5000) {
+  if (USE_BT && !SerialBT.connected(0) && millis() - lastTry > 5000) {
     lastTry = millis();
     Serial.println("Connecting to HC-06...");
     SerialBT.connect(TARGET_NAME);
+  }
+
+  // Bench test: show raw joystick readings twice a second.
+  static unsigned long lastRaw = 0;
+  if (!USE_BT && millis() - lastRaw > 500) {
+    lastRaw = millis();
+    Serial.printf("raw X=%d Y=%d SW=%d\n", readAvg(JOY_X), readAvg(JOY_Y), digitalRead(JOY_SW));
   }
 
   // Joystick: send a command only when the direction changes.

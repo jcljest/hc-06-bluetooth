@@ -41,6 +41,15 @@ From the project root:
 In Arduino IDE, open `esp32_controller.ino` and set Tools > Partition Scheme to
 **Huge APP** (Wi-Fi + Bluetooth does not fit the default).
 
+## Bench test without an HC-06
+
+`USE_BT` at the top of the sketch is `false` by default: the ESP32 does not
+touch Bluetooth, prints every command it would send (`F`, `B`, `L`, `R`, `S`),
+and prints raw joystick readings (`raw X=… Y=… SW=…`) twice a second. Upload,
+open the serial monitor (`.venv/bin/pio device monitor -d esp32_controller -b
+115200`), move the stick and press the buttons. Set `USE_BT = true` and
+re-upload when the HC-06 is ready.
+
 ## Use
 
 1. Power the HC-06. Disconnect any phone or computer paired to it (it accepts
