@@ -1,7 +1,8 @@
 # ESP32 controller for the HC-06
 
-One ESP32 sends single-character commands (`F` `B` `L` `R`, `S` = stop) to an
-HC-06 over Bluetooth Classic. Commands come from two places:
+One ESP32 sends the set of held buttons to an HC-06 over Bluetooth Classic.
+Everything is treated as four virtual buttons: F (forward), B (back), L (left),
+R (right). Input comes from:
 
 - a web page the ESP32 serves on its own Wi-Fi network (works from an iPhone,
   no app and no Bluetooth on the phone), and
@@ -16,6 +17,23 @@ The HC-06 can only accept connections, so the ESP32 is the Bluetooth master.
 It needs the original ESP32 (WROOM/WROVER); the S2, S3 and C3 have no
 Bluetooth Classic.
 
+## What it sends
+
+One text line each time the set of held buttons changes (and every 250 ms while
+connected, so a receiver can stop if the lines stop arriving):
+
+| Line | Meaning |
+|---|---|
+| `F` `B` `L` `R` | that button held |
+| `FR` `FL` `BR` `BL` | two held (joystick on a diagonal) |
+| `S` | nothing held (stick at neutral, or stick pressed down) |
+
+Joystick: closer to center than `DEADZONE` = nothing held; within `AXIS_ANGLE`
+(25 degrees) of straight up/down/left/right = one button; between those angles
+= two buttons. Physical buttons and the web page add to the same set. Pressing
+the stick down (SW) forces `S`. A receiver just checks whether the line
+contains each letter.
+
 ## Wiring
 
 Each button goes between a GPIO and GND (no resistor; the sketch uses
@@ -24,8 +42,8 @@ Each button goes between a GPIO and GND (no resistor; the sketch uses
 
 Joystick module (Elegoo): +5V pin -> ESP32 **3V3** (not 5 V), GND -> GND,
 VRx -> GPIO 34, VRy -> GPIO 35, SW -> GPIO 32. VRx/VRy must be on ADC1 pins
-(32-39) because ADC2 stops working when Wi-Fi is on. Tilt the stick for
-F/B/L/R, release for `S`; pressing the stick down also sends `S`. Keep your
+(32-39) because ADC2 stops working when Wi-Fi is on. Tilt the stick to hold
+F/B/L/R (two at a diagonal); neutral sends `S`. Keep your
 hands off the stick at power-up (it calibrates its center). If directions are
 reversed, flip `INVERT_X` / `INVERT_Y` in the sketch.
 
@@ -44,7 +62,7 @@ In Arduino IDE, open `esp32_controller.ino` and set Tools > Partition Scheme to
 ## Bench test without an HC-06
 
 `USE_BT` at the top of the sketch is `false` by default: the ESP32 does not
-touch Bluetooth, prints every command it would send (`F`, `B`, `L`, `R`, `S`),
+touch Bluetooth, prints every line it would send (`F`, `FR`, `S`, ...),
 and prints raw joystick readings (`raw X=… Y=… SW=…`) twice a second. Upload,
 open the serial monitor (`.venv/bin/pio device monitor -d esp32_controller -b
 115200`), move the stick and press the buttons. Set `USE_BT = true` and
@@ -58,7 +76,7 @@ re-upload when the HC-06 is ready.
    HC-06...`; the HC-06 LED goes solid once linked.
 3. On the phone, join Wi-Fi **RobotCtrl** (password in the sketch), stay
    connected if iOS says there is no internet, and open `http://192.168.4.1`.
-4. Hold a button: the command is sent on press and `S` on release.
+4. Hold a button: its letter is sent while it is held, `S` when released.
 
 ## Settings (top of `esp32_controller.ino`)
 
