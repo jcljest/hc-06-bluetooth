@@ -12,9 +12,10 @@
 
 ## Sensor names: teacher only
 
-- Teachers name each HC-06 with `teacher/name_sensor.py` (AT+NAME, stored
-  in the module). `teacher/` is committed so other teachers can use it; only
-  the generated `teacher/name_sensor/sensor_name.h` is ignored. Never put
+- Teachers name each module with `teacher/hc-06/name_sensor.py` or
+  `teacher/hc-05/name_sensor.py` (AT+NAME, stored in the module; the HC-05
+  tool needs AT mode and is not yet hardware-tested). `teacher/` is committed so other teachers can use it; only
+  the generated `teacher/*/name_sensor/sensor_name.h` is ignored. Never put
   renaming code back in the student sketch or student README steps.
 - Editing `sensor_config.txt` in VS Code is an owner-approved GUI step,
   in addition to cloning and pairing.

@@ -1,8 +1,12 @@
 # Naming sensors (teacher only)
 
 Teachers name each sensor before class. The student starter kit has no
-renaming code, so students' sketches never change the name. The HC-06 keeps
+renaming code, so students' sketches never change the name. The module keeps
 the name you give it.
+
+There is one folder per module type: `teacher/hc-06/` and `teacher/hc-05/`.
+Use the one that matches the module on your sensor. Both read the name from
+`teacher/naming_config.txt`.
 
 These steps start **after you've cloned this repository in VS Code** and
 opened it. Run every command in VS Code's terminal (**Terminal → New
@@ -54,13 +58,20 @@ Network sites these steps need (ask IT if they're blocked): `astral.sh`,
 
 For each sensor:
 
-1. Make sure nothing is connected to the HC-06 over Bluetooth (its LED blinks).
+1. Get the module ready:
+   - **HC-06:** make sure nothing is connected to it over Bluetooth (its LED blinks).
+   - **HC-05:** put it in AT mode: hold its KEY/EN pin high (3.3V) while it
+     powers up, or hold its button. The LED blinks slowly (about every 2 s).
 2. Plug its Mega into this Mac by USB. Only one Mega at a time.
 3. Open `teacher/naming_config.txt`, replace `AIIT-YOURNAME` with the new
    name, and save (`⌘S`).
-4. Run:
+4. Run the command for your module:
    ```bash
-   .venv/bin/python teacher/name_sensor.py
+   .venv/bin/python teacher/hc-06/name_sensor.py
+   ```
+   or, for an HC-05:
+   ```bash
+   .venv/bin/python teacher/hc-05/name_sensor.py
    ```
    ✅ Look for: `Named the sensor AIIT-YOURNAME.` (with the new name), then
    `[SUCCESS]` from the starter upload, then `Done.`
@@ -68,7 +79,7 @@ For each sensor:
    `sensor_config.txt`.
 
 Naming a batch? Skip the config and type each name instead:
-`.venv/bin/python teacher/name_sensor.py AIIT-YOURNAME`, with each
+`.venv/bin/python teacher/hc-06/name_sensor.py AIIT-YOURNAME` (or `hc-05`), with each
 sensor's name in place of `AIIT-YOURNAME`.
 
 Names: 1–20 letters, digits, `-` or `_`, no spaces. A Mac that already paired
@@ -88,5 +99,6 @@ Don't commit `teacher/naming_config.txt` with a real name in it. Leave
 | `Found 0 Mega ports` | Try another USB cable (some only charge) or port. Avoid hubs. |
 | `Found 2 Mega ports` | Unplug the other Megas, or add `--port /dev/cu.usbmodem…`. |
 | `HC-06 didn't answer AT` | Something is connected to the HC-06 over Bluetooth, or TX/RX are swapped. Disconnect it and run the command again. |
+| `HC-05 didn't answer AT` | The HC-05 isn't in AT mode (KEY/EN high at power-up, LED blinking slowly), or TX/RX are swapped. |
 | `Rename failed` | Check the name: 1–20 letters, digits, `-` or `_`. |
 | Upload times out (`stk500v2_getsync`) | Another USB port or cable. Close any open serial monitor. |

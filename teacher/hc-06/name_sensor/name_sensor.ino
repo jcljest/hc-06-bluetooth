@@ -1,5 +1,5 @@
 // Teacher tool: give the HC-06 a new Bluetooth name, then stop.
-// Upload it with teacher/name_sensor.py, which writes the name into
+// Upload it with teacher/hc-06/name_sensor.py, which writes the name into
 // sensor_name.h. The HC-06 keeps the name after power-off.
 //
 // The HC-06 accepts AT commands only while nothing is connected to it over

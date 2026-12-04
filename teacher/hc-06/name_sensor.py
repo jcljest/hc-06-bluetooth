@@ -5,12 +5,12 @@ Put the name in teacher/naming_config.txt (replace AIIT-YOURNAME) and save.
 Plug the sensor's Mega in by USB (nothing connected to the HC-06 over
 Bluetooth), then from the project folder:
 
-    .venv/bin/python teacher/name_sensor.py
-    .venv/bin/python teacher/name_sensor.py AIIT-YOURNAME    # override the config
-    .venv/bin/python teacher/name_sensor.py --port /dev/cu.usbmodem1101
-    .venv/bin/python teacher/name_sensor.py --no-starter
+    .venv/bin/python teacher/hc-06/name_sensor.py
+    .venv/bin/python teacher/hc-06/name_sensor.py AIIT-YOURNAME    # override the config
+    .venv/bin/python teacher/hc-06/name_sensor.py --port /dev/cu.usbmodem1101
+    .venv/bin/python teacher/hc-06/name_sensor.py --no-starter
 
-It uploads teacher/name_sensor/ with the name, reads the Mega's log to check
+It uploads teacher/hc-06/name_sensor/ with the name, reads the Mega's log to check
 the HC-06 said OK, then uploads student/AIIT_Bluetooth/ again.
 """
 
@@ -24,13 +24,13 @@ from pathlib import Path
 import serial
 from serial.tools import list_ports
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 import hc06  # noqa: E402  (shared config reader)
 
 CONFIG = ROOT / "teacher" / "naming_config.txt"
 PIO = ROOT / ".venv" / "bin" / "pio"
-NAMER = ROOT / "teacher" / "name_sensor"
+NAMER = ROOT / "teacher" / "hc-06" / "name_sensor"
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
 LOG_SECONDS = 10
 

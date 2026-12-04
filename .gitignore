@@ -2,7 +2,7 @@
 .venv/
 __pycache__/
 
-# PlatformIO build output (also teacher/name_sensor/.pio/)
+# PlatformIO build output (also teacher/*/name_sensor/.pio/)
 .pio/
 
 # macOS
@@ -14,5 +14,5 @@ __pycache__/
 # Skill check worksheets (kept local)
 skill-check/
 
-# Written by teacher/name_sensor.py on each run
-teacher/name_sensor/sensor_name.h
+# Written by teacher/*/name_sensor.py on each run
+teacher/*/name_sensor/sensor_name.h
