@@ -3,19 +3,23 @@
 //   iPhone (Safari) --Wi-Fi--> ESP32 --Bluetooth Classic--> HC-06 --> Arduino Mega
 //   joystick / buttons -------^
 //
-// It speaks the same protocol as controller.py, so the existing sketch
-// (student/AIIT_Bluetooth, its onMessage()) works with no changes. One text line
-// per button event, each ending in "\n":
+// It speaks the same protocol as controller.py, mapped for the Bluetooth car sketch
+// (hc-06-bluetooth-main student/AIIT_Bluetooth): UP forward, DOWN backward, LEFT /
+// RIGHT turn, K or L stop, any "... RELEASED" stop. One text line per button event,
+// each ending in "\n":
 //
 //     pressed:  UP  DOWN  LEFT  RIGHT  K  L
 //     let go:   UP RELEASED  DOWN RELEASED  ...  L RELEASED
+//
+// Only one button is ever held at a time (see pickOne()), because the car stops on
+// any release.
 //
 // plus a blank line every 5 s when idle (keeps the link awake; the Mega ignores it).
 // Lines the sensor sends back (its send() calls) print on the serial monitor.
 //
 // Inputs, all treated as the same six buttons:
-//   joystick   up/down/left/right = UP/DOWN/LEFT/RIGHT; on a diagonal two are held;
-//              neutral = none; pressing the stick down (SW) = K
+//   joystick   up/down/left/right = UP/DOWN/LEFT/RIGHT; on a diagonal the direction
+//              already held is kept; neutral = none; pressing the stick down (SW) = K
 //   buttons    wired to the ESP32 (see BTNS below)
 //   web page   served on the ESP32's own Wi-Fi network (works from an iPhone)
 //
@@ -51,14 +55,14 @@ const uint8_t UP_BIT = 1, DOWN_BIT = 2, LEFT_BIT = 4, RIGHT_BIT = 8, K_BIT = 16,
 // Physical buttons: one leg to the pin, other leg to GND (INPUT_PULLUP, no resistor).
 // Pins are GPIO numbers (the "D" numbers on an Elegoo ESP32 board).
 struct Btn { uint8_t pin; uint8_t bit; };
-Btn BTNS[] = { {13, UP_BIT}, {14, DOWN_BIT}, {27, LEFT_BIT}, {26, RIGHT_BIT}, {25, K_BIT}, {33, L_BIT} };
+Btn BTNS[] = { {13, UP_BIT}, {14, DOWN_BIT}, {27, LEFT_BIT}, {26, RIGHT_BIT}, {18, K_BIT}, {19, L_BIT} };
 const int N = sizeof(BTNS) / sizeof(BTNS[0]);
 
 // Joystick module (Elegoo): power it from 3V3, NOT 5V.
 // VRx/VRy must be on ADC1 pins (32-39): ADC2 stops working when Wi-Fi is on.
-const uint8_t JOY_X  = 34;   // VRx
-const uint8_t JOY_Y  = 35;   // VRy
-const uint8_t JOY_SW = 32;   // SW (push button, pulled to GND when pressed) = K
+const uint8_t JOY_X  = 32;   // VRx
+const uint8_t JOY_Y  = 33;   // VRy
+const uint8_t JOY_SW = 25;   // SW (push button, pulled to GND when pressed) = K
 const int   DEADZONE = 600;  // of 4095: stick closer than this to center = neutral
 // Angle from an axis (degrees). Within this of straight up/down/left/right = ONE button;
 // further from the axes = TWO buttons (diagonal). 25 -> diagonals cover 25..65 degrees.
@@ -148,6 +152,22 @@ uint8_t joyMask() {
   return m;
 }
 
+// The car sketch (hc-06-bluetooth-main student/AIIT_Bluetooth) runs ONE command at a
+// time: UP/DOWN/LEFT/RIGHT drive, K or L stop, and ANY "... RELEASED" line stops the
+// motors. So the sensor must never see two buttons held: releasing one would stop the
+// car while the other is still held. Reduce everything held to a single button:
+//   K, then L (stop buttons) win; a direction already being sent keeps going (so a
+//   joystick drifting into a diagonal doesn't flip); otherwise UP, DOWN, LEFT, RIGHT.
+// Letting go of K while the stick is still pushed resumes that direction.
+uint8_t pickOne(uint8_t mask, uint8_t current) {
+  if (mask & K_BIT) return K_BIT;
+  if (mask & L_BIT) return L_BIT;
+  if (mask & current) return current;
+  for (int i = 0; i < 4; i++)                   // UP, DOWN, LEFT, RIGHT
+    if (mask >> i & 1) return 1 << i;
+  return 0;
+}
+
 uint8_t readInputs() {
   for (int i = 0; i < BTN_COUNT; i++)           // web button the page stopped refreshing
     if ((webMask >> i & 1) && millis() - webSeen[i] > WEB_TIMEOUT_MS) webMask &= ~(1 << i);
@@ -212,6 +232,7 @@ void loop() {
   static bool wasUp = false;                    // say when the link comes up or drops
   if (USE_BT && linkUp != wasUp) {
     Serial.println(linkUp ? "Connected to the sensor." : "Link lost.");
+    if (linkUp) sendLine("K RELEASED");         // car stops on any release: start from a known stop
     wasUp = linkUp;
   }
 
@@ -246,7 +267,7 @@ void loop() {
   // Held buttons -> press / release lines. `sent` is what the sensor believes is held.
   static uint8_t pending = 0, sent = 0;
   static unsigned long pendingSince = 0, lastSend = 0;
-  uint8_t now = readInputs();
+  uint8_t now = pickOne(readInputs(), pending);   // at most one button, see pickOne()
   if (now != pending) { pending = now; pendingSince = millis(); }
   if (!linkUp) {
     sent = 0;                                   // after reconnecting, held buttons press again

@@ -72,8 +72,8 @@
       <text x="240" y="181">D14</text>
       <text x="240" y="227">D27</text>
       <text x="240" y="273">D26</text>
-      <text x="240" y="319">D25</text>
-      <text x="240" y="365">D33</text>
+      <text x="240" y="319">D18</text>
+      <text x="240" y="365">D19</text>
       <text x="240" y="415">GND</text>
     </g>
     <!-- six buttons: pin -> switch -> GND rail -->
@@ -125,9 +125,9 @@
     <!-- joystick module -->
     <g text-anchor="end" style="font-size:13px">
       <text x="240" y="480">3V3</text>
-      <text x="240" y="510">D34</text>
-      <text x="240" y="540">D35</text>
-      <text x="240" y="570">D32</text>
+      <text x="240" y="510">D32</text>
+      <text x="240" y="540">D33</text>
+      <text x="240" y="570">D25</text>
       <text x="240" y="600">GND</text>
     </g>
     <path class="w" stroke="var(--pwr)" d="M250 475 H340"/>
@@ -208,11 +208,11 @@
   <h2>Connections</h2>
   <table>
     <tr><th>From</th><th>To</th><th>Notes</th></tr>
-    <tr><td>ESP32 D13 / D14 / D27 / D26 / D25 / D33</td><td>one leg of buttons UP / DOWN / LEFT / RIGHT / K / L</td><td>sketch uses <code>INPUT_PULLUP</code>; no resistors</td></tr>
+    <tr><td>ESP32 D13 / D14 / D27 / D26 / D18 / D19</td><td>one leg of buttons UP / DOWN / LEFT / RIGHT / K / L</td><td>sketch uses <code>INPUT_PULLUP</code>; no resistors</td></tr>
     <tr><td>other leg of each button</td><td>ESP32 GND</td><td>common ground rail</td></tr>
     <tr><td>ESP32 3V3</td><td>joystick +5V pin</td><td>feed the module 3.3 V, not 5 V</td></tr>
-    <tr><td>ESP32 D34 / D35</td><td>joystick VRx / VRy</td><td>ADC1 pins (work with Wi-Fi on)</td></tr>
-    <tr><td>ESP32 D32</td><td>joystick SW</td><td><code>INPUT_PULLUP</code>; pressed = K</td></tr>
+    <tr><td>ESP32 D32 / D33</td><td>joystick VRx / VRy</td><td>ADC1 pins (work with Wi-Fi on)</td></tr>
+    <tr><td>ESP32 D25</td><td>joystick SW</td><td><code>INPUT_PULLUP</code>; pressed = K</td></tr>
     <tr><td>ESP32 GND</td><td>joystick GND</td><td></td></tr>
     <tr><td>HC-06 VCC</td><td>Mega 5V</td><td>HC-06 modules accept 3.6–6 V</td></tr>
     <tr><td>HC-06 GND</td><td>Mega GND</td><td></td></tr>
@@ -227,7 +227,7 @@
     <li>The receiver pins match the existing student firmware (<code>Serial1</code>: HC-06 TXD to pin 19, pin 18 to HC-06 RXD through a divider).</li>
     <li>Joystick: if left/right or up/down feel reversed, flip <code>INVERT_X</code> / <code>INVERT_Y</code> in the sketch. Keep your hands off the stick at power-up: it calibrates its center then.</li>
     <li>The ESP32 sends the same lines as <code>controller.py</code> (<code>UP</code>, <code>UP RELEASED</code>, …), so the existing Mega sketch needs no changes. The joystick, the buttons and the web page all drive the same six buttons.</li>
-    <li>Avoid ESP32 pins D34–D39 for buttons: they have no internal pull-up (D34 and D35 are used here for analog input only). If you move a button, change its pin in <code>esp32_controller.ino</code>.</li>
+    <li>Avoid ESP32 pins D34–D39 for buttons: they have no internal pull-up (the joystick uses D32 and D33 for analog input). If you move a button, change its pin in <code>esp32_controller.ino</code>.</li>
     <li>Diagram only; not yet verified on hardware.</li>
   </ul>
 </main>

@@ -2,9 +2,9 @@
 
 An optional, hardware version of `../controller.py`. One ESP32 connects to the
 sensor's HC-06 over Bluetooth Classic and sends the **same lines** the Mac
-controller window sends, so the existing Mega sketch (`student/AIIT_Bluetooth`,
-its `onMessage()`) works with no changes. Nothing outside this folder was
-modified.
+controller window sends. It is mapped for the Bluetooth car sketch (the
+L293D motor version of `student/AIIT_Bluetooth/AIIT_Bluetooth.ino`), which
+works with no changes.
 
 ```
 iPhone (Safari) --Wi-Fi--> ESP32 --Bluetooth Classic--> HC-06 --> Arduino Mega
@@ -25,6 +25,23 @@ One text line per button event, each ending in `\n`:
 | let go | `UP RELEASED` `DOWN RELEASED` ... `L RELEASED` |
 | idle for 5 s | a blank line (keeps the link awake; the Mega ignores it) |
 
+What the car sketch does with them:
+
+| Line | Car |
+|---|---|
+| `UP` | forward |
+| `DOWN` | backward |
+| `LEFT` / `RIGHT` | turn |
+| `K` or `L` | stop |
+| anything ending in `RELEASED` | stop |
+
+Because **any** release stops the motors, the ESP32 only ever holds one button
+at a time (`pickOne()` in the sketch). If several inputs are held, `K` wins, then
+`L`, then the direction already being sent, then `UP`, `DOWN`, `LEFT`, `RIGHT`.
+Switching direction sends the old release and then the new press. Letting go of
+`K` while the stick is still pushed sends `K RELEASED` and then the direction
+again, so the car carries on.
+
 Lines the sensor sends back (its `send()` calls) print on the serial monitor as
 `<- ...`. Lines sent print as `-> ...`.
 
@@ -32,24 +49,27 @@ All inputs drive the same six buttons:
 
 - **Joystick:** up/down/left/right = `UP`/`DOWN`/`LEFT`/`RIGHT`. Closer to center
   than `DEADZONE` = nothing held. Within `AXIS_ANGLE` (25 degrees) of an axis =
-  one button; between the axes (a diagonal) = two buttons held at once.
+  one button; between the axes (a diagonal) the direction already held is kept
+  (from neutral straight into a diagonal: up/down wins over left/right).
   Pressing the stick down (SW) = `K`.
-- **Wired buttons:** UP D13, DOWN D14, LEFT D27, RIGHT D26, K D25, L D33
+- **Wired buttons:** UP D13, DOWN D14, LEFT D27, RIGHT D26, K D18, L D19
   (one leg to the pin, other leg to GND; no resistor). Add only the ones you want.
 - **Web page** on the ESP32's own Wi-Fi network: works from an iPhone, no app.
-  Several buttons can be held at once. If the page goes quiet for 1 s, its
+  Several buttons can be held at once (reduced to one, as above). If the page goes quiet for 1 s, its
   buttons count as released.
 
-If the link drops while a button is held, the Mega does not see the release.
-After the ESP32 reconnects it sends the presses again for anything still held.
+If the link drops while a button is held, the car never gets the release and
+keeps its last command until the link comes back (the car sketch is not
+changed, so this is the limit of an ESP32-only fix). When the ESP32 reconnects
+it sends `K RELEASED` (a stop) first, then the presses for anything still held.
 
 ## Wiring
 
 Pins are GPIO numbers; on an Elegoo ESP32 the "D" numbers are the same
 (D13 = GPIO 13).
 
-Joystick module: +5V pin -> ESP32 **3V3** (not 5 V), GND -> GND, VRx -> D34,
-VRy -> D35, SW -> D32. VRx/VRy must be on ADC1 pins (32-39) because ADC2 stops
+Joystick module: +5V pin -> ESP32 **3V3** (not 5 V), GND -> GND, VRx -> D32,
+VRy -> D33, SW -> D25. VRx/VRy must be on ADC1 pins (32-39) because ADC2 stops
 working when Wi-Fi is on. Keep your hands off the stick at power-up (it
 calibrates its center). If directions are reversed, flip `INVERT_X` /
 `INVERT_Y` in the sketch.
@@ -107,7 +127,7 @@ monitor. Setup, from the project root:
    then upload to the ESP32 (below). Keep personal settings out of commits.
 4. Power the HC-06, make sure no Mac or phone is connected to it, and watch the
    ESP32 monitor: `Connecting to <name>...` then `Connected to the sensor.`
-   Move the stick: the LEDs should follow (a diagonal lights two).
+   Move the stick: the LEDs should follow (one at a time).
 
 ## Build and upload
 
@@ -132,7 +152,8 @@ IDE, open `esp32_controller.ino` and set Tools > Partition Scheme to **Huge APP*
 2. Power the ESP32. The monitor prints `Connecting to <name>...`; the HC-06 LED
    goes solid once linked.
 3. Move the stick or press a button: the Mega's `onMessage()` runs as if the Mac
-   controller had sent it (for example `K` turns pin 2 on, `UP` reads A0).
+   controller had sent it: stick up drives forward, let go stops, press the
+   stick (K) to stop.
 4. Web page: join Wi-Fi **RobotCtrl**, stay connected if iOS says there is no
    internet, and open `http://192.168.4.1`.
 
