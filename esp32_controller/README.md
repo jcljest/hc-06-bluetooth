@@ -75,6 +75,40 @@ line it would send (`-> UP`, `-> UP RELEASED`, ...) and raw joystick readings
 the stick and press the buttons. Set `USE_BT = true` and upload again when the
 sensor is ready.
 
+## Test with LEDs (Mega receiver)
+
+`mega_led_test/` is a small, self-contained Mega sketch for checking that the
+inputs arrive. It understands the same lines as `controller.py` and lights an
+LED while each button is held. It does not use or change the student sketch.
+
+| Input | Mega pin |
+|---|---|
+| UP (forward) | 2 |
+| DOWN (backward) | 3 |
+| LEFT | 4 |
+| RIGHT | 5 |
+| K (stick press) | 6 (optional) |
+| L | 7 (optional) |
+
+Each LED: long leg to the pin, short leg through a 220-330 ohm resistor to GND.
+It also sends `UP ON` / `UP OFF` back, which show as `<- UP ON` on the ESP32
+monitor. Setup, from the project root:
+
+1. Name the HC-06 (teacher tool; nothing may be connected to it over
+   Bluetooth). This puts the student starter back on the Mega:
+
+       .venv/bin/python teacher/hc-06/name_sensor.py aiit-yourname
+
+2. Upload the LED test to the Mega (after naming):
+
+       .venv/bin/pio run -d esp32_controller/mega_led_test -t upload
+
+3. In `esp32_controller.ino` set `TARGET_NAME` to that name and `USE_BT = true`,
+   then upload to the ESP32 (below). Keep personal settings out of commits.
+4. Power the HC-06, make sure no Mac or phone is connected to it, and watch the
+   ESP32 monitor: `Connecting to <name>...` then `Connected to the sensor.`
+   Move the stick: the LEDs should follow (a diagonal lights two).
+
 ## Build and upload
 
 From the project root:
@@ -82,6 +116,11 @@ From the project root:
     .venv/bin/pio run -d esp32_controller                  # compile
     .venv/bin/pio run -d esp32_controller -t upload        # flash the ESP32
     .venv/bin/pio device monitor -d esp32_controller -b 115200
+
+With a Mega and an ESP32 plugged in at the same time, add `--upload-port` (and
+`--port` for the monitor) with the ESP32's port, for example
+`/dev/cu.usbserial-0001`; `ls /dev/cu.usb*` lists them. Close any serial monitor
+before uploading: an open monitor blocks the port.
 
 If the upload hangs at "Connecting...", hold the board's BOOT button. In Arduino
 IDE, open `esp32_controller.ino` and set Tools > Partition Scheme to **Huge APP**.
@@ -99,6 +138,11 @@ IDE, open `esp32_controller.ino` and set Tools > Partition Scheme to **Huge APP*
 
 ## Status
 
-Compiles with PlatformIO (`pio run -d esp32_controller`). Not yet tested on
-hardware: the joystick direction and dead zone need tuning on the real module,
-and the Bluetooth connection to a real HC-06 has not been tried.
+Compiles with PlatformIO (`pio run -d esp32_controller`, and
+`-d esp32_controller/mega_led_test`).
+
+Tested on hardware: the HC-06 can be named with `teacher/hc-06/name_sensor.py`,
+the Mega LED test uploads, and the ESP32 connects to the named HC-06 and prints
+`Connected to the sensor.` Not yet verified: the joystick and button lines
+reaching the Mega and lighting the LEDs, and the joystick direction and dead
+zone on the real module (tune `INVERT_X`, `INVERT_Y`, `DEADZONE`).
