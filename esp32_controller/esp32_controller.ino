@@ -60,9 +60,9 @@ const int N = sizeof(BTNS) / sizeof(BTNS[0]);
 
 // Joystick module (Elegoo): power it from 3V3, NOT 5V.
 // VRx/VRy must be on ADC1 pins (32-39): ADC2 stops working when Wi-Fi is on.
-const uint8_t JOY_X  = 32;   // VRx
-const uint8_t JOY_Y  = 33;   // VRy
-const uint8_t JOY_SW = 25;   // SW (push button, pulled to GND when pressed) = K
+const uint8_t JOY_X  = 35;   // VRx
+const uint8_t JOY_Y  = 32;   // VRy
+const uint8_t JOY_SW = 33;   // SW (push button, pulled to GND when pressed) = K
 const int   DEADZONE = 600;  // of 4095: stick closer than this to center = neutral
 // Angle from an axis (degrees). Within this of straight up/down/left/right = ONE button;
 // further from the axes = TWO buttons (diagonal). 25 -> diagonals cover 25..65 degrees.
