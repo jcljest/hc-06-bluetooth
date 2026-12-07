@@ -33,14 +33,14 @@
 
 // ---- settings ----
 
-const char* TARGET_NAME = "AIIT-YOURNAME";  // the sensor's name: SENSOR_NAME in ../sensor_config.txt
+const char* TARGET_NAME = "AIIT-08";        // the sensor's name: SENSOR_NAME in ../sensor_config.txt
 const char* BT_PIN      = "1234";           // HC-06 pairing PIN
 const char* AP_SSID     = "RobotCtrl";      // the ESP32's own Wi-Fi network (for the web page)
 const char* AP_PASS     = "robot1234";      // must be 8+ characters
 
 // false = bench test with no HC-06: the lines that would be sent only print on the
 // serial monitor, along with raw joystick values. Set true to use the HC-06.
-const bool USE_BT = false;
+const bool USE_BT = true; 
 
 const unsigned long STABLE_MS     = 40;     // a new state must hold this long before it is sent
 const unsigned long KEEPALIVE_MS  = 5000;   // blank line when idle (same as controller.py)
@@ -60,15 +60,15 @@ const int N = sizeof(BTNS) / sizeof(BTNS[0]);
 
 // Joystick module (Elegoo): power it from 3V3, NOT 5V.
 // VRx/VRy must be on ADC1 pins (32-39): ADC2 stops working when Wi-Fi is on.
-const uint8_t JOY_X  = 35;   // VRx
-const uint8_t JOY_Y  = 32;   // VRy
+const uint8_t JOY_X  = 32;   // left/right axis = VRy (D32): low = RIGHT, high = LEFT
+const uint8_t JOY_Y  = 35;   // forward/back axis = VRx (D35): low = UP (forward), high = DOWN
 const uint8_t JOY_SW = 33;   // SW (push button, pulled to GND when pressed) = K
 const int   DEADZONE = 600;  // of 4095: stick closer than this to center = neutral
 // Angle from an axis (degrees). Within this of straight up/down/left/right = ONE button;
 // further from the axes = TWO buttons (diagonal). 25 -> diagonals cover 25..65 degrees.
 const float AXIS_ANGLE = 25.0;
-const bool INVERT_X = false; // flip if left/right are swapped
-const bool INVERT_Y = false; // flip if up/down are swapped
+const bool INVERT_X = false; // left/right flipped: VRy low = LEFT, high = RIGHT
+const bool INVERT_Y = true;  // VRx low = UP
 int joyCenterX = 2048, joyCenterY = 2048;
 
 // ---- state ----

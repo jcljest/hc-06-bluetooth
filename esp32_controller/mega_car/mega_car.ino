@@ -54,8 +54,8 @@ void setMotors(int l1, int l2, int r1, int r2) {
 void stopMotors() { setMotors(LOW,  LOW,  LOW,  LOW);  }   // both off
 void forward()    { setMotors(LOW,  HIGH, LOW,  HIGH); }   // both forward
 void backward()   { setMotors(HIGH, LOW,  HIGH, LOW);  }   // both backward
-void turnLeft()   { setMotors(LOW,  HIGH, HIGH, LOW);  }   // left fwd, right back
-void turnRight()  { setMotors(HIGH, LOW,  LOW,  HIGH); }   // left back, right fwd
+void turnLeft()   { setMotors(HIGH, LOW,  LOW,  HIGH); }   // left back, right fwd: spins the car left
+void turnRight()  { setMotors(LOW,  HIGH, HIGH, LOW);  }   // left fwd, right back: spins the car right
 
 // ---- 3. BUTTONS: what each controller button does ----
 
